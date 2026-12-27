@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDFLOW — Detailed Realistic Hospital Shop</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-color="black">
+
+  <!-- STICKY TOP BAR -->
+  <header class="navbar">
+    <a href="#" class="brand">MED<span class="logo-c">F<i class="logo-pole"></i></span>LOW</a>
+    <div class="swatches-nav" id="navSwatches" aria-label="Quick Color Swatches"></div>
+    <button type="button" class="bag-btn" id="openBagBtn">Bag (<span id="bagCount">0</span>)</button>
+  </header>
+
+  <!-- HERO: REALISTIC DETAILED HOSPITAL WARD FILM + INTERACTIVE NURSE -->
+  <section id="top" class="stage-section">
+    <!-- Background: Detailed Real-Life Hospital Ward/Corridor Loop -->
+    <div class="stage-media moving" id="stageMedia">
+      <img id="heroPhoto"
+           src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1800&q=85"
+           alt="Highly detailed realistic hospital corridor with nurse walking" />
+      <!-- If your browser blocks video autoplay, the photo above pans. Replace URL below with your hospital video loop. -->
+      <!-- <video id="heroVideo" autoplay loop muted playsinline>
+           <source src="your-hospital-loop.mp4" type="video/mp4">
+      </video> -->
+    </div>
+    <div class="stage-tint" id="stageTint"></div>
+
+    <!-- Giant 3D Brand: Drops into place on scroll (Skiing-style) -->
+    <div class="brand-wordmark" id="brandWordmark">
+      <span>M</span>
+      <span>E</span>
+      <span class="drop-pole">D<i class="iv-drop"></i></span>
+      <span>F</span>
+      <span class="drop-pole">L<i class="iv-drop"></i></span>
+      <span>O</span>
+      <span>W</span>
+    </div>
+
+    <!-- Interactive Nurse Figure Layer (Hotspots are on this container) -->
+    <div class="nurse-rig-layer" id="nurseRigLayer"></div>
+
+    <!-- Bottom HUD: Pause Motion + Explore Shop Pills -->
+    <div class="stage-hud">
+      <button type="button" class="pill-btn" id="toggleMotionBtn">⏸ Pause shift film</button>
+      <a href="#scrubs-shop" class="pill-btn primary-p">Shop detailed scrubs ↓</a>
+    </div>
+  </section>
+
+  <!-- INSPECTOR SIDE-CARD (Opens like skiing inspector) -->
+  <aside class="spot-card" id="inspectorCard" aria-hidden="true">
+    <button type="button" class="card-close" id="closeInspector">×</button>
+    <div class="card-left">
+      <div class="spin-viewer" id="spinViewer">
+        <img id="inspImg" src="" alt="" />
+        <div class="photo-tint"></div>
+      </div>
+      <small>Drag product to spin in 3D</small>
+    </div>
+    <div class="card-right">
+      <span class="insp-cat" id="inspCat">APPAREL</span>
+      <h3 id="inspTitle">Product Title</h3>
+      <div class="insp-price" id="inspPrice">$0.00</div>
+      <p class="insp-desc" id="inspDesc"></p>
+      <label>Size:</label>
+      <select id="inspSize"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>
+      <button type="button" class="add-btn" id="inspAddBtn">Add to Bag</button>
+    </div>
+  </aside>
+
+  <!-- WHOLE LOOK SECTION: breakdown & palette grid -->
+  <section id="shift-look" class="shift-section">
+    <div class="look-left">
+      <h2>The whole shift look</h2>
+      <p>Detailed uniform list for the nurse on duty. Tap any piece to inspect or add.</p>
+      <ol class="whole-list" id="wholeList"></ol>
+      <button type="button" class="add-btn" id="addWholeLook">Add complete uniform kit</button>
+    </div>
+    <div class="look-right">
+      <div class="palette-panel">
+        <h3>Scrub Colors (All Palettes)</h3>
+        <p>Tap a color to recolor the walking nurse, lighting, and shop items.</p>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT GRID SHOP -->
+  <main id="scrubs-shop" class="shop-section">
+    <div class="shop-top">
+      <h2>Detailed scrubs &amp; clinical gear</h2>
+      <div class="filter-pills">
+        <button type="button" class="tab active" data-cat="all">All</button>
+        <button type="button" class="tab" data-cat="apparel">Apparel</button>
+        <button type="button" class="tab" data-cat="gear">Gear &amp; Footwear</button>
+      </div>
+    </div>
+    <div class="grid" id="cardsGrid"></div>
+  </main>
+
+  <!-- OVERHEAD CABLE RAIL: items swing -->
+  <section class="cable-section">
+    <h2>Overhead shift rail</h2>
+    <p>Drag the detailed rail left/right — hanging uniforms swing with momentum.</p>
+    <div class="cable-line"></div>
+    <div class="cable-viewport" id="cableViewport">
+      <div class="cable-track" id="cableTrack"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE-OUT BAG -->
+  <aside class="bag-drawer" id="bagDrawer">
+    <div class="bag-top"><h3>Shift Bag</h3><button class="card-close" id="closeBag">×</button></div>
+    <div class="bag-items" id="bagItems"></div>
+    <div class="bag-bottom">
+      <div>Total: <strong id="bagTotal">$0.00</strong></div>
+      <button class="add-btn" id="checkoutBtn">Demo Order</button>
+    </div>
+  </aside>
+
+  <footer class="footer"><p>MEDFLOW © 2024</p></footer>
+
+  <script src="colors.js"></script>
+  <script src="products.js"></script>
+  <script src="hospital.js"></script>
+  <script src="inspector.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
