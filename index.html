@@ -3,107 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEDFLOW — Medical Apparel &amp; Equipment</title>
+  <title>MEDFLOW — Interactive Hospital Scrubs &amp; Clinical Gear</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="navbar">
-    <a href="#" class="brand">MED<span>FLOW</span></a>
-    <div class="nav-swatches" id="navSwatches"></div>
-    <button class="bag-btn" id="openBagBtn">Bag (<span id="bagCount">0</span>)</button>
+  <header class="topbar">
+    <a href="#top" class="brand">MED<span class="pole-letter">F<i class="pole-stem"></i></span>LOW</a>
+
+    <nav class="top-nav">
+      <a href="#top">Shift Ward</a>
+      <a href="#whole-look">Shift Look</a>
+      <a href="#scrubs-shop">Shop Scrubs</a>
+      <a href="#scrub-rail">Scrub Rail</a>
+    </nav>
+
+    <div class="swatch-strip" id="topSwatches" aria-label="Scrub color swatches"></div>
+
+    <button class="bag-trigger" id="openBagBtn">
+      Bag <span class="bag-badge" id="bagCount">0</span>
+    </button>
   </header>
 
-  <section class="hero">
-    <img
-      id="heroImg"
-      class="hero-photo moving"
-      src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1800&q=85"
-      alt="Nurse walking through a hospital corridor"
-    />
-    <div class="hero-tint" id="heroTint"></div>
-    <div class="hero-overlay">
-      <div class="wordmark">
-        <span>M</span><span>E</span>
-        <span class="pole-wrap">D<i class="iv-pole"></i></span>
-        <span>F</span>
-        <span class="pole-wrap">L<i class="iv-pole"></i></span>
-        <span>O</span><span>W</span>
-      </div>
-      <p>Interactive hospital scrubs, lab coats &amp; clinical gear</p>
-      <button class="pill-btn" id="motionBtn">Pause Shift Motion</button>
+  <!-- HERO: MOVING DOCTOR IN HOSPITAL + 20s AUTO SCRUB COLOR SHIFT -->
+  <section id="top" class="hospital-hero">
+    <div class="corridor-bg moving" id="corridorBg"></div>
+    <div class="ward-lighting" id="wardLighting"></div>
+
+    <div class="hero-wordmark" id="heroWordmark">
+      <span>M</span>
+      <span>E</span>
+      <span class="pole-char">D<i class="iv-pole"></i></span>
+      <span>F</span>
+      <span class="pole-char">L<i class="iv-pole"></i></span>
+      <span>O</span>
+      <span>W</span>
     </div>
 
-    <button class="hotspot" style="top: 48%; left: 48%;" data-id="vneck-top">+</button>
-    <button class="hotspot" style="top: 40%; left: 53%;" data-id="stethoscope">+</button>
-    <button class="hotspot" style="top: 58%; left: 41%;" data-id="lab-coat">+</button>
-    <button class="hotspot" style="top: 70%; left: 50%;" data-id="jogger-pants">+</button>
-    <button class="hotspot" style="top: 84%; left: 52%;" data-id="clogs">+</button>
-  </section>
+    <!-- Doctor Moving Through Hospital -->
+    <div class="ward-scene">
+      <div class="doctor-rig walking" id="doctorRig">
+        <div class="doc-head">
+          <div class="doc-hair"></div>
+          <div class="doc-face"></div>
+        </div>
+        <div class="doc-torso">
+          <div class="coat-panel left"></div>
+          <div class="coat-panel right"></div>
+          <div class="scrub-top-piece"></div>
+          <div class="steth-tube"></div>
+          <div class="chart-pad">CHART</div>
+        </div>
+        <div class="doc-legs">
+          <div class="scrub-leg left"></div>
+          <div class="scrub-leg right"></div>
+        </div>
+        <div class="doc-feet">
+          <div class="clog left"></div>
+          <div class="clog right"></div>
+        </div>
 
-  <section class="palette-strip">
-    <span>Scrub Color: <strong id="paletteLabel">Black</strong></span>
-    <div class="palette-list" id="paletteList"></div>
-  </section>
-
-  <main class="shop">
-    <div class="shop-top">
-      <h2>Shop Uniforms &amp; Gear</h2>
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="apparel">Apparel</button>
-        <button class="filter-btn" data-filter="gear">Equipment &amp; Footwear</button>
+        <!-- Clickable Hotspots on Scrubs & Gear -->
+        <button class="hotspot" style="top: 34%; left: 50%;" data-item="vneck-top">1</button>
+        <button class="hotspot" style="top: 27%; left: 56%;" data-item="stethoscope">2</button>
+        <button class="hotspot" style="top: 43%; left: 31%;" data-item="lab-coat">3</button>
+        <button class="hotspot" style="top: 67%; left: 45%;" data-item="jogger-pants">4</button>
+        <button class="hotspot" style="top: 90%; left: 56%;" data-item="clogs">5</button>
       </div>
     </div>
-    <div class="grid" id="productGrid"></div>
+
+    <!-- Floating Side Inspector Card (Opens on Hotspot / Item Click) -->
+    <aside class="inspector-card" id="inspectorCard">
+      <button class="icon-close" id="closeInspector" aria-label="Close card">×</button>
+      <div class="spin-stage" id="spinStage">
+        <img id="inspImg" src="" alt="" />
+        <div class="color-wash"></div>
+      </div>
+      <div class="insp-meta" id="inspCat">APPAREL</div>
+      <h3 id="inspTitle">Scrub Top</h3>
+      <div class="insp-price" id="inspPrice">$34.00</div>
+      <p class="insp-desc" id="inspDesc"></p>
+      <p class="insp-fit" id="inspFit"></p>
+
+      <div class="size-row" id="inspSizes">
+        <button type="button" data-sz="XS">XS</button>
+        <button type="button" data-sz="S">S</button>
+        <button type="button" data-sz="M" class="active">M</button>
+        <button type="button" data-sz="L">L</button>
+        <button type="button" data-sz="XL">XL</button>
+      </div>
+
+      <div class="insp-actions">
+        <button type="button" class="btn-solid" id="inspAddBtn">Add to Bag</button>
+        <a href="#scrubs-shop" class="btn-ghost" id="inspShopLink">Go to Scrubs ↓</a>
+      </div>
+    </aside>
+
+    <!-- Bottom HUD: 20-Second Color Shift Timer + Pause/Resume + Jump to Scrubs -->
+    <div class="hero-hud">
+      <button type="button" class="hud-pill" id="toggleShiftBtn">⏸ Pause Shift</button>
+
+      <div class="color-timer-box">
+        <span>Scrub Color: <strong id="activeColorLabel">Black</strong></span>
+        <span class="countdown-chip" id="countdownText">20s</span>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+
+      <a href="#scrubs-shop" class="hud-pill accent-pill">Shop Scrubs ↓</a>
+    </div>
+  </section>
+
+  <!-- WHOLE LOOK BREAKDOWN + 7 SCRUB COLOR PALETTES -->
+  <section id="whole-look" class="look-section">
+    <div class="look-card">
+      <h2>The Doctor's Shift Uniform</h2>
+      <p>Click any piece below to inspect it or jump straight to the scrubs section.</p>
+      <ol class="uniform-list" id="uniformList"></ol>
+      <button type="button" class="btn-solid full-w" id="addFullUniformBtn">Add Complete Uniform to Bag</button>
+    </div>
+
+    <div class="palette-card">
+      <h3>7 Scrub Colors (Cycles Every 20s)</h3>
+      <p>Tap any color to switch right now and reset the 20-second shift timer.</p>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE SCRUBS & GEAR STORE -->
+  <main id="scrubs-shop" class="shop-section">
+    <div class="shop-header">
+      <div>
+        <h2>Interactive Scrubs &amp; Equipment</h2>
+        <p>Click any photo to spin it in 3D, pick a size (XS–XL), or click Add to put it in your bag.</p>
+      </div>
+      <div class="filter-pills">
+        <button type="button" class="filter-pill active" data-filter="all">All</button>
+        <button type="button" class="filter-pill" data-filter="apparel">Scrubs &amp; Coats</button>
+        <button type="button" class="filter-pill" data-filter="gear">Equipment &amp; Clogs</button>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
   </main>
 
-  <section class="rail-section">
+  <!-- MOTORIZED OVERHEAD SCRUB TRACK -->
+  <section id="scrub-rail" class="rail-section">
     <h2>Motorized Overhead Scrub Track</h2>
-    <p>Drag left or right to watch hanging items swing.</p>
-    <div class="rail-line"></div>
+    <p>Drag the overhead rail left or right — hanging uniforms &amp; gear swing as you pull.</p>
+    <div class="overhead-bar"></div>
     <div class="rail-viewport" id="railViewport">
       <div class="rail-track" id="railTrack"></div>
     </div>
   </section>
 
-  <!-- 3D Inspector Modal -->
-  <div class="modal" id="modal">
-    <div class="modal-box">
-      <button class="close-btn" id="closeModal">×</button>
-      <div class="modal-left">
-        <div class="spin-card" id="spinCard">
-          <img id="modalImg" src="" alt="" />
-          <div class="tint" id="modalTint"></div>
-        </div>
-        <small>Drag card to tilt/spin in 3D</small>
-      </div>
-      <div class="modal-right">
-        <h3 id="modalTitle"></h3>
-        <div class="price" id="modalPrice"></div>
-        <p id="modalDesc"></p>
-        <label>Size:</label>
-        <select id="modalSize">
-          <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
-        </select>
-        <button class="add-btn" id="modalAdd">Add to Bag</button>
-      </div>
+  <!-- SLIDE-OUT SHOPPING BAG -->
+  <div class="bag-backdrop" id="bagBackdrop"></div>
+  <aside class="bag-panel" id="bagPanel" aria-label="Shopping Bag">
+    <div class="bag-header">
+      <h3>Shift Bag</h3>
+      <button type="button" class="icon-close" id="closeBagBtn">×</button>
     </div>
-  </div>
-
-  <!-- Slide-out Bag -->
-  <aside class="bag" id="bag">
-    <div class="bag-head">
-      <h3>Shopping Bag</h3>
-      <button class="close-btn" id="closeBag">×</button>
-    </div>
-    <div class="bag-body" id="bagBody"></div>
-    <div class="bag-foot">
-      <div>Total: <strong id="bagTotal">$0.00</strong></div>
-      <button class="add-btn" id="checkoutBtn">Checkout</button>
+    <div class="bag-items" id="bagItems"></div>
+    <div class="bag-footer">
+      <div class="bag-subtotal">
+        <span>Subtotal</span>
+        <strong id="bagTotal">$0.00</strong>
+      </div>
+      <button type="button" class="btn-solid full-w" id="checkoutBtn">Complete Demo Order</button>
     </div>
   </aside>
 
-  <script src="data.js"></script>
+  <script src="colors.js"></script>
+  <script src="products.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
