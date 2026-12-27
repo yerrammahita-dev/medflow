@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDFLOW — Medical Apparel &amp; Equipment</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="#" class="brand">MED<span>FLOW</span></a>
+    <div class="nav-swatches" id="navSwatches"></div>
+    <button class="bag-btn" id="openBagBtn">Bag (<span id="bagCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <img
+      id="heroImg"
+      class="hero-photo moving"
+      src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1800&q=85"
+      alt="Nurse walking through a hospital corridor"
+    />
+    <div class="hero-tint" id="heroTint"></div>
+    <div class="hero-overlay">
+      <div class="wordmark">
+        <span>M</span><span>E</span>
+        <span class="pole-wrap">D<i class="iv-pole"></i></span>
+        <span>F</span>
+        <span class="pole-wrap">L<i class="iv-pole"></i></span>
+        <span>O</span><span>W</span>
+      </div>
+      <p>Interactive hospital scrubs, lab coats &amp; clinical gear</p>
+      <button class="pill-btn" id="motionBtn">Pause Shift Motion</button>
+    </div>
+
+    <button class="hotspot" style="top: 48%; left: 48%;" data-id="vneck-top">+</button>
+    <button class="hotspot" style="top: 40%; left: 53%;" data-id="stethoscope">+</button>
+    <button class="hotspot" style="top: 58%; left: 41%;" data-id="lab-coat">+</button>
+    <button class="hotspot" style="top: 70%; left: 50%;" data-id="jogger-pants">+</button>
+    <button class="hotspot" style="top: 84%; left: 52%;" data-id="clogs">+</button>
+  </section>
+
+  <section class="palette-strip">
+    <span>Scrub Color: <strong id="paletteLabel">Black</strong></span>
+    <div class="palette-list" id="paletteList"></div>
+  </section>
+
+  <main class="shop">
+    <div class="shop-top">
+      <h2>Shop Uniforms &amp; Gear</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="apparel">Apparel</button>
+        <button class="filter-btn" data-filter="gear">Equipment &amp; Footwear</button>
+      </div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <section class="rail-section">
+    <h2>Motorized Overhead Scrub Track</h2>
+    <p>Drag left or right to watch hanging items swing.</p>
+    <div class="rail-line"></div>
+    <div class="rail-viewport" id="railViewport">
+      <div class="rail-track" id="railTrack"></div>
+    </div>
+  </section>
+
+  <!-- 3D Inspector Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="close-btn" id="closeModal">×</button>
+      <div class="modal-left">
+        <div class="spin-card" id="spinCard">
+          <img id="modalImg" src="" alt="" />
+          <div class="tint" id="modalTint"></div>
+        </div>
+        <small>Drag card to tilt/spin in 3D</small>
+      </div>
+      <div class="modal-right">
+        <h3 id="modalTitle"></h3>
+        <div class="price" id="modalPrice"></div>
+        <p id="modalDesc"></p>
+        <label>Size:</label>
+        <select id="modalSize">
+          <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
+        </select>
+        <button class="add-btn" id="modalAdd">Add to Bag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Bag -->
+  <aside class="bag" id="bag">
+    <div class="bag-head">
+      <h3>Shopping Bag</h3>
+      <button class="close-btn" id="closeBag">×</button>
+    </div>
+    <div class="bag-body" id="bagBody"></div>
+    <div class="bag-foot">
+      <div>Total: <strong id="bagTotal">$0.00</strong></div>
+      <button class="add-btn" id="checkoutBtn">Checkout</button>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
