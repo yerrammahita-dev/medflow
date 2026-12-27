@@ -1,166 +1,291 @@
-let currentPalette = PALETTES[0];
-let currentFilter = "all";
+const CYCLE_SECONDS = 20;
+
+let colorIdx = 0;
+let remainingSec = CYCLE_SECONDS;
+let shiftPaused = false;
+let filterCat = "all";
+let inspectedItem = null;
+let chosenSize = "M";
 let bag = [];
-let activeProduct = null;
 
-renderSwatches();
-renderGrid();
-renderRail();
-bindEvents();
+boot();
 
-function setPalette(id) {
-  const found = PALETTES.find(p => p.id === id);
-  if (!found) return;
-  currentPalette = found;
-  document.documentElement.style.setProperty("--accent", found.hex);
-  document.documentElement.style.setProperty("--tint", found.tint);
-  document.getElementById("paletteLabel").textContent = found.name;
-  document.querySelectorAll("[data-pal]").forEach(el => {
-    el.classList.toggle("active", el.dataset.pal === id);
+function boot() {
+  renderSwatches();
+  renderUniformList();
+  renderCatalog();
+  renderOverheadRail();
+  selectPalette(0);
+  wireEvents();
+  runShiftClock();
+}
+
+function selectPalette(index) {
+  colorIdx = (index + SCRUB_PALETTES.length) % SCRUB_PALETTES.length;
+  const pal = SCRUB_PALETTES[colorIdx];
+  remainingSec = CYCLE_SECONDS;
+
+  document.documentElement.style.setProperty("--scrub", pal.hex);
+  document.documentElement.style.setProperty("--scrub-soft", pal.soft);
+  document.documentElement.style.setProperty("--tint", pal.tint);
+  document.documentElement.style.setProperty("--ink", pal.lightInk ? "#ffffff" : "#0f172a");
+
+  document.getElementById("activeColorLabel").textContent = pal.name;
+  updateCountdownUI();
+
+  document.querySelectorAll("[data-pidx]").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.pidx) === colorIdx);
   });
+}
+
+function updateCountdownUI() {
+  document.getElementById("countdownText").textContent = `${remainingSec}s`;
+  const pct = Math.max(0, (remainingSec / CYCLE_SECONDS) * 100);
+  document.getElementById("timerFill").style.width = `${pct}%`;
+}
+
+function runShiftClock() {
+  setInterval(() => {
+    if (shiftPaused) return;
+    remainingSec -= 1;
+    if (remainingSec <= 0) {
+      selectPalette(colorIdx + 1);
+    } else {
+      updateCountdownUI();
+    }
+  }, 1000);
 }
 
 function renderSwatches() {
-  document.getElementById("navSwatches").innerHTML = PALETTES.map(p =>
-    `<button class="dot ${p.id === currentPalette.id ? "active" : ""}" data-pal="${p.id}" style="background:${p.hex}" title="${p.name}" onclick="setPalette('${p.id}')"></button>`
+  document.getElementById("topSwatches").innerHTML = SCRUB_PALETTES.map((p, i) =>
+    `<button type="button" class="swatch-dot" data-pidx="${i}" style="background:${p.hex}" title="${p.name}" onclick="selectPalette(${i})"></button>`
   ).join("");
 
-  document.getElementById("paletteList").innerHTML = PALETTES.map(p =>
-    `<button class="chip ${p.id === currentPalette.id ? "active" : ""}" data-pal="${p.id}" onclick="setPalette('${p.id}')"><i style="background:${p.hex}"></i>${p.name}</button>`
+  document.getElementById("paletteGrid").innerHTML = SCRUB_PALETTES.map((p, i) =>
+    `<button type="button" class="palette-btn" data-pidx="${i}" onclick="selectPalette(${i})"><i style="background:${p.hex}"></i>${p.name}</button>`
   ).join("");
 }
 
-function renderGrid() {
-  const items = currentFilter === "all" ? PRODUCTS : PRODUCTS.filter(p => p.category === currentFilter);
-  document.getElementById("productGrid").innerHTML = items.map(p => `
-    <div class="card">
-      <div class="img-box" onclick="openModal('${p.id}')">
-        <img src="${p.img}" alt="${p.title}" />
-        <div class="tint"></div>
+function renderUniformList() {
+  document.getElementById("uniformList").innerHTML = CATALOG.map((item, idx) => `
+    <li onclick="inspectProduct('${item.id}')">
+      <span><strong>${idx + 1}.</strong> ${item.name} — $${item.price.toFixed(2)}</span>
+      <a href="#scrubs-shop" onclick="event.stopPropagation()" style="font-size:12px;font-weight:700;">Shop scrub →</a>
+    </li>
+  `).join("");
+}
+
+function renderCatalog() {
+  const list = filterCat === "all" ? CATALOG : CATALOG.filter(i => i.cat === filterCat);
+  document.getElementById("productGrid").innerHTML = list.map(item => `
+    <article class="p-card">
+      <div class="p-photo" onclick="inspectProduct('${item.id}')">
+        <img src="${item.img}" alt="${item.name}" />
+        <div class="color-wash"></div>
       </div>
-      <div class="card-body">
-        <strong>${p.title}</strong>
-        <span>$${p.price.toFixed(2)}</span>
-        <div class="nav-swatches">
-          ${PALETTES.map(c => `<button class="dot" data-pal="${c.id}" style="background:${c.hex}" onclick="setPalette('${c.id}')"></button>`).join("")}
+      <div class="p-body">
+        <strong>${item.name}</strong>
+        <span class="p-sub">${item.fit}</span>
+        <strong>$${item.price.toFixed(2)}</strong>
+        <div class="p-foot">
+          <select id="sz-${item.id}">
+            <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
+          </select>
+          <button type="button" class="btn-solid" onclick="quickAdd('${item.id}')">Add</button>
         </div>
-        <div class="card-actions">
-          <select id="sz-${p.id}"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>
-          <button class="add-btn" onclick="quickAdd('${p.id}')">Quick Add</button>
-        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderOverheadRail() {
+  document.getElementById("railTrack").innerHTML = [...CATALOG, ...CATALOG].map(item => `
+    <div class="rail-hanger">
+      <div class="hanger-pin"></div>
+      <div class="hanger-card" onclick="inspectProduct('${item.id}')">
+        <div class="p-photo"><img src="${item.img}" alt="${item.name}" draggable="false" /><div class="color-wash"></div></div>
+        <p>${item.name}</p>
       </div>
     </div>
   `).join("");
 }
 
-function renderRail() {
-  document.getElementById("railTrack").innerHTML = [...PRODUCTS, ...PRODUCTS].map(p => `
-    <div class="hanger">
-      <div class="hook"></div>
-      <div class="hanger-card" onclick="openModal('${p.id}')">
-        <div class="img-box"><img src="${p.img}" alt="${p.title}" draggable="false" /><div class="tint"></div></div>
-        <p>${p.title}</p>
-      </div>
-    </div>
-  `).join("");
-}
-
-function openModal(id) {
-  activeProduct = PRODUCTS.find(p => p.id === id);
-  if (!activeProduct) return;
-  document.getElementById("modalImg").src = activeProduct.img;
-  document.getElementById("modalTitle").textContent = activeProduct.title;
-  document.getElementById("modalPrice").textContent = `$${activeProduct.price.toFixed(2)}`;
-  document.getElementById("modalDesc").textContent = activeProduct.desc;
-  document.getElementById("modal").classList.add("open");
+function inspectProduct(id) {
+  const item = CATALOG.find(x => x.id === id);
+  if (!item) return;
+  inspectedItem = item;
+  document.getElementById("inspCat").textContent = item.cat === "apparel" ? "APPAREL" : "EQUIPMENT & FOOTWEAR";
+  document.getElementById("inspImg").src = item.img;
+  document.getElementById("inspTitle").textContent = item.name;
+  document.getElementById("inspPrice").textContent = `$${item.price.toFixed(2)}`;
+  document.getElementById("inspDesc").textContent = item.desc;
+  document.getElementById("inspFit").textContent = item.fit;
+  document.getElementById("inspectorCard").classList.add("open");
 }
 
 function quickAdd(id) {
-  const p = PRODUCTS.find(x => x.id === id);
-  const size = document.getElementById(`sz-${id}`).value;
-  addItem(p, size);
+  const item = CATALOG.find(x => x.id === id);
+  const sz = document.getElementById(`sz-${id}`).value;
+  addToBag(item, sz);
 }
 
-function addItem(p, size) {
-  bag.push({ title: p.title, price: p.price, color: currentPalette.name, size });
-  updateBag();
-  document.getElementById("bag").classList.add("open");
+function addToBag(item, size) {
+  const colorName = SCRUB_PALETTES[colorIdx].name;
+  const existing = bag.find(b => b.id === item.id && b.size === size && b.color === colorName);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    bag.push({ id: item.id, title: item.name, price: item.price, size, color: colorName, qty: 1 });
+  }
+  renderBag();
+  openBag();
 }
 
-function updateBag() {
-  document.getElementById("bagCount").textContent = bag.length;
-  const total = bag.reduce((sum, item) => sum + item.price, 0);
+function changeQty(index, delta) {
+  bag[index].qty += delta;
+  if (bag[index].qty <= 0) bag.splice(index, 1);
+  renderBag();
+}
+
+function renderBag() {
+  const count = bag.reduce((sum, x) => sum + x.qty, 0);
+  const total = bag.reduce((sum, x) => sum + x.price * x.qty, 0);
+  document.getElementById("bagCount").textContent = count;
   document.getElementById("bagTotal").textContent = `$${total.toFixed(2)}`;
-  document.getElementById("bagBody").innerHTML = bag.length
-    ? bag.map((item, i) => `<div class="bag-row"><div><strong>${item.title}</strong><br><small>${item.color} · ${item.size}</small></div><div>$${item.price.toFixed(2)} <button onclick="removeItem(${i})">×</button></div></div>`).join("")
-    : "<p>Your bag is empty.</p>";
+
+  document.getElementById("bagItems").innerHTML = bag.length
+    ? bag.map((x, i) => `
+      <div class="bag-row">
+        <div>
+          <strong>${x.title}</strong><br>
+          <small>${x.color} · Size ${x.size} · $${x.price.toFixed(2)}</small>
+        </div>
+        <div class="qty-controls">
+          <button type="button" onclick="changeQty(${i}, -1)">-</button>
+          <span>${x.qty}</span>
+          <button type="button" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+      </div>
+    `).join("")
+    : "<p>Your shift bag is empty.</p>";
 }
 
-function removeItem(i) {
-  bag.splice(i, 1);
-  updateBag();
+function openBag() {
+  document.getElementById("bagPanel").classList.add("open");
+  document.getElementById("bagBackdrop").classList.add("open");
 }
 
-function bindEvents() {
+function closeBag() {
+  document.getElementById("bagPanel").classList.remove("open");
+  document.getElementById("bagBackdrop").classList.remove("open");
+}
+
+function wireEvents() {
   window.addEventListener("scroll", () => {
-    const drop = Math.min(window.scrollY * 0.4, 90);
+    const drop = Math.min(window.scrollY * 0.45, 95);
     document.querySelectorAll(".iv-pole").forEach(el => el.style.setProperty("--drop", `${drop}px`));
   });
 
-  const heroImg = document.getElementById("heroImg");
-  const motionBtn = document.getElementById("motionBtn");
-  motionBtn.addEventListener("click", () => {
-    const moving = heroImg.classList.toggle("moving");
-    motionBtn.textContent = moving ? "Pause Shift Motion" : "Resume Shift Motion";
+  const shiftBtn = document.getElementById("toggleShiftBtn");
+  const docRig = document.getElementById("doctorRig");
+  const corridor = document.getElementById("corridorBg");
+
+  shiftBtn.addEventListener("click", () => {
+    shiftPaused = !shiftPaused;
+    docRig.classList.toggle("walking", !shiftPaused);
+    corridor.classList.toggle("moving", !shiftPaused);
+    shiftBtn.textContent = shiftPaused ? "▶ Resume Shift" : "⏸ Pause Shift";
   });
 
-  document.querySelectorAll(".hotspot").forEach(h => h.addEventListener("click", () => openModal(h.dataset.id)));
-  document.querySelectorAll(".filter-btn").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    currentFilter = b.dataset.filter;
-    renderGrid();
-  }));
-
-  document.getElementById("closeModal").addEventListener("click", () => document.getElementById("modal").classList.remove("open"));
-  document.getElementById("modalAdd").addEventListener("click", () => {
-    if (activeProduct) addItem(activeProduct, document.getElementById("modalSize").value);
-    document.getElementById("modal").classList.remove("open");
+  document.querySelectorAll(".hotspot").forEach(spot => {
+    spot.addEventListener("click", () => inspectProduct(spot.dataset.item));
   });
 
-  const spinCard = document.getElementById("spinCard");
+  document.getElementById("closeInspector").addEventListener("click", () => {
+    document.getElementById("inspectorCard").classList.remove("open");
+  });
+
+  document.getElementById("inspShopLink").addEventListener("click", () => {
+    document.getElementById("inspectorCard").classList.remove("open");
+  });
+
+  document.querySelectorAll("#inspSizes button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#inspSizes button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      chosenSize = btn.dataset.sz;
+    });
+  });
+
+  document.getElementById("inspAddBtn").addEventListener("click", () => {
+    if (inspectedItem) addToBag(inspectedItem, chosenSize);
+  });
+
+  // 3D drag-to-spin in inspector card
+  const stage = document.getElementById("spinStage");
   let dragging = false, sx = 0, sy = 0;
-  spinCard.addEventListener("pointerdown", e => { dragging = true; sx = e.clientX; sy = e.clientY; spinCard.setPointerCapture(e.pointerId); });
-  spinCard.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    spinCard.style.transform = `rotateY(${(e.clientX - sx) * 0.3}deg) rotateX(${-(e.clientY - sy) * 0.25}deg)`;
+  stage.addEventListener("pointerdown", e => {
+    dragging = true; sx = e.clientX; sy = e.clientY;
+    stage.setPointerCapture(e.pointerId);
   });
-  spinCard.addEventListener("pointerup", () => { dragging = false; spinCard.style.transform = "rotateY(0deg) rotateX(0deg)"; });
+  stage.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    stage.style.transform = `rotateY(${(e.clientX - sx) * 0.35}deg) rotateX(${-(e.clientY - sy) * 0.3}deg)`;
+  });
+  stage.addEventListener("pointerup", () => {
+    dragging = false;
+    stage.style.transform = "rotateY(0deg) rotateX(0deg)";
+  });
 
+  document.querySelectorAll(".filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      filterCat = pill.dataset.filter;
+      renderCatalog();
+    });
+  });
+
+  document.getElementById("addFullUniformBtn").addEventListener("click", () => {
+    CATALOG.forEach(item => addToBag(item, "M"));
+  });
+
+  // Draggable overhead scrub track
   const vp = document.getElementById("railViewport");
   const track = document.getElementById("railTrack");
-  let rDown = false, start = 0, x = 0;
-  vp.addEventListener("pointerdown", e => { rDown = true; start = e.clientX - x; });
-  window.addEventListener("pointermove", e => {
-    if (!rDown) return;
-    const prev = x;
-    x = Math.max(-1100, Math.min(80, e.clientX - start));
-    track.style.transform = `translateX(${x}px)`;
-    const swing = Math.max(-10, Math.min(10, (x - prev) * 0.6));
-    document.querySelectorAll(".hanger").forEach(h => h.style.transform = `rotate(${swing}deg)`);
-  });
-  window.addEventListener("pointerup", () => {
-    rDown = false;
-    document.querySelectorAll(".hanger").forEach(h => h.style.transform = "rotate(0deg)");
+  let pulling = false, startX = 0, posX = 0;
+
+  vp.addEventListener("pointerdown", e => {
+    pulling = true;
+    startX = e.clientX - posX;
   });
 
-  document.getElementById("openBagBtn").addEventListener("click", () => document.getElementById("bag").classList.add("open"));
-  document.getElementById("closeBag").addEventListener("click", () => document.getElementById("bag").classList.remove("open"));
+  window.addEventListener("pointermove", e => {
+    if (!pulling) return;
+    const prevX = posX;
+    posX = Math.max(-1050, Math.min(80, e.clientX - startX));
+    track.style.transform = `translateX(${posX}px)`;
+    const swing = Math.max(-12, Math.min(12, (posX - prevX) * 0.65));
+    document.querySelectorAll(".rail-hanger").forEach(h => {
+      h.style.transform = `rotate(${swing}deg)`;
+    });
+  });
+
+  window.addEventListener("pointerup", () => {
+    pulling = false;
+    document.querySelectorAll(".rail-hanger").forEach(h => {
+      h.style.transform = "rotate(0deg)";
+    });
+  });
+
+  document.getElementById("openBagBtn").addEventListener("click", openBag);
+  document.getElementById("closeBagBtn").addEventListener("click", closeBag);
+  document.getElementById("bagBackdrop").addEventListener("click", closeBag);
   document.getElementById("checkoutBtn").addEventListener("click", () => {
     if (!bag.length) return;
-    alert("Order confirmed (demo)!");
+    alert("Demo shift order placed!");
     bag = [];
-    updateBag();
-    document.getElementById("bag").classList.remove("open");
+    renderBag();
+    closeBag();
   });
 }
